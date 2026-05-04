@@ -1,0 +1,41 @@
+# Secrets / environment variables
+.env
+.env.*
+!.env.example
+
+# macOS files
+.DS_Store
+**/.DS_Store
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Frontend
+node_modules/
+dist/
+build/
+.vite/
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+
+# Local Docker/database files
+mongo-data/
+redis-data/
+
+# Keys and certificates
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+
+# AWS local credentials
+.aws/
+credentials
