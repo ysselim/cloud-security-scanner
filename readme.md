@@ -1,77 +1,16 @@
-# Cloud Scanner — AWS Security & GRC Platform
+# AWS Cloud Security Scanner
 
-A full-stack **AWS Cloud Security Posture Management (CSPM) and GRC Compliance platform** designed to detect cloud misconfigurations, assess risk, and support audit-ready compliance reporting.
+A full-stack cloud security scanner that analyzes AWS environments for potential security misconfigurations and displays findings through an interactive dashboard. The app allows users to select AWS services, run a scan, view severity-based results, and review governance, risk, and compliance summaries.
 
-This project focuses on **real-world security controls**, **governance visibility**, and **continuous compliance tracking**, rather than simple rule-based scanning.
+## Features
 
----
-
-## Overview
-
-Cloud Scanner helps security teams and students:
-
-- Detect AWS misconfigurations across critical services
-- Translate technical findings into **GRC-aligned compliance insights**
-- Track **risk posture trends across scans**
-- Generate **audit-ready compliance reports**
-
-The platform is built with a **production-oriented architecture** using FastAPI, React, Docker, and AWS SDK.
-
----
-
-## Architecture
-
-```
-┌────────────┐      ┌──────────────┐      ┌──────────────┐
-│  React UI  │ ───▶ │ FastAPI API  │ ───▶ │ AWS Services │
-│ (GRC Dash) │      │  (Scanner)   │      │  (boto3)    │
-└────────────┘      └──────────────┘      └──────────────┘
-       │                     │
-       │                     └── MongoDB (Scan History & Metadata)
-       │
-       └── Compliance Reports (PDF / CSV / JSON)
-```
-
----
-
-## Core Features
-
-### AWS Security Scanning
-- Multi-service misconfiguration detection:
-  - IAM
-  - S3
-  - EC2
-  - RDS
-  - CloudTrail
-  - VPC & networking checks
-- Secure **AWS STS-based credential validation**
-- Principle-of-least-privilege friendly scanning
-
-### File Scanning
-- S3 file-level scanning
-- Malware and suspicious file detection
-- Hash-based analysis and metadata reporting
-
-### GRC & Compliance
-- **ISO 27001–aligned control mapping**
-- Risk-weighted compliance scoring
-- Centralized **GRC dashboard**
-- Non-compliant control tracking with remediation context
-- Compliance score calculation per scan
-
-### Compliance Trend Analysis
-- Track compliance posture across multiple scans
-- Identify improvement or degradation over time
-- Supports audit readiness and continuous monitoring
-
-### Reporting
-- Export scan and compliance data in:
-  - PDF (audit-ready)
-  - CSV
-  - JSON
-- Designed for security reviews and governance reporting
-
----
+- Scan selected AWS services for security findings
+- Validate AWS credentials before running scans
+- View findings by service and severity level
+- Display vulnerability and risk summaries through charts
+- Review detailed security findings in a results table
+- View GRC metrics including compliance score, risk score, and framework summaries
+- Containerized with Docker Compose for easy local deployment
 
 ## Tech Stack
 
@@ -92,48 +31,143 @@ The platform is built with a **production-oriented architecture** using FastAPI,
 - Docker & Docker Compose
 - Environment-based configuration
 
----
+## Project Structure
 
-## API Highlights
+```text
+cloud-security-scanner/
+│
+├── backend/
+├── frontend/
+├── compose.yml
+├── README.md
+└── images/
+    ├── main-page.png
+    ├── scan-results.png
+    └── grc-dashboard.png
+```
 
-| Endpoint | Description |
-|--------|------------|
-| `POST /api/scan` | Run AWS service scans |
-| `GET /api/scans` | Scan history |
-| `GET /api/scans/{scan_id}` | Scan details |
-| `GET /api/grc/{scan_id}` | GRC compliance dashboard |
-| `GET /api/reports/*` | Report downloads |
+## Screenshots
 
----
+### Main Scan Page
 
-## Local Setup
+Users can select which AWS services to scan, including IAM, EC2, S3, CloudTrail, GuardDuty, Lambda, RDS, EBS, SSM, and API Gateway.
 
-### Prerequisites
-- Docker & Docker Compose
-- AWS credentials with read-only permissions
+<img width="1439" height="780" alt="Screenshot 2026-05-05 at 12 12 41 AM" src="https://github.com/user-attachments/assets/4f896d66-1238-4c20-a75a-59cfb99d1c25" />
 
-### Run the Platform
+
+### Scan Results Dashboard
+
+The results dashboard shows severity distribution, vulnerability distribution by service, total scan findings, and a detailed findings table.
+
+<img width="725" height="773" alt="Screenshot 2026-05-05 at 12 24 05 AM" src="https://github.com/user-attachments/assets/a19d7308-b438-4e79-8bb5-8f05b7d9d747" />
+
+### GRC Dashboard
+
+The GRC dashboard summarizes governance, risk, and compliance metrics, including overall compliance, risk score, framework results, and risk distribution.
+
+<img width="1144" height="778" alt="Screenshot 2026-05-05 at 12 25 48 AM" src="https://github.com/user-attachments/assets/ba45c0e8-96b7-4912-91ab-f68d847e5363" />
+
+## How to Run
+
+Make sure Docker Desktop is installed and running.
+
+From the project root folder, run:
+
 ```bash
 docker compose up --build
 ```
 
-Frontend and backend services will start automatically.
+Then open the frontend in your browser.
 
----
+Common local URLs are:
 
-## Security Design Considerations
+```text
+http://localhost:3000
+```
 
-- No AWS credentials stored persistently
-- Uses short-lived STS validation
-- Scan metadata separated from credentials
-- Designed for **read-only cloud assessment**
+or:
+
+```text
+http://localhost:5173
+```
+
+If you are not sure which port is being used, run:
+
+```bash
+docker ps
+```
+
+Then check the `PORTS` column for the frontend container.
+
+## AWS Credentials
+
+The app requires AWS credentials to scan an AWS account.
+
+For safe testing, create a separate IAM user with limited permissions, such as:
+
+```text
+SecurityAudit
+ReadOnlyAccess
+```
+
+## Supported AWS Services
+
+The scanner interface supports checks for:
+
+```text
+S3
+IAM
+EC2
+CloudTrail
+GuardDuty
+Lambda
+RDS
+EBS
+SSM
+API Gateway
+```
+
+## Example Findings
+
+The scanner can identify findings such as:
+
+```text
+IAM user without MFA
+Missing account password policy
+Unused access keys
+Multiple access keys on a user
+Directly attached IAM policies
+GuardDuty not enabled
+VPC flow logs disabled
+Default security group usage
+Open security group egress
+SSM-related configuration findings
+```
+
+## Limitations
+
+This project is intended as a security scanning prototype. Some findings may require manual review to confirm whether they are true risks or false positives. Security scanner results should be used as guidance, not as final proof of compromise.
+
+## Stopping the App
+
+To stop the running containers, press:
+
+```text
+Control + C
+```
+
+Then run:
+
+```bash
+docker compose down
+```
 
 ## Future Improvements
 
-- Add remediation guidance for each finding.
-- Add support for temporary AWS session tokens and role assumption.
-- Expand scan coverage to more AWS services such as KMS, ECR, ECS, and Security Hub.
-- Add user authentication and team-based scan history.
-- Improve PDF reports with executive summaries and evidence exports.
-- Add automated tests and GitHub Actions CI/CD.
-- Harden the backend by restricting CORS and improving credential handling.
+- Add user authentication
+- Add exportable PDF or CSV reports
+- Add remediation recommendations for each finding
+- Add historical scan comparison
+- Improve false-positive filtering
+- Add scheduled scans
+- Support additional cloud providers
